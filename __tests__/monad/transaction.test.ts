@@ -16,6 +16,7 @@ import {
   normalizeMonadRequest,
   prepareMonadFields,
 } from '@/utils/monad';
+import walletCreation from '../fixtures/monad/wallet_creation.json';
 
 const privateKey = '1'.padStart(64, '0');
 const from = new ethers.Wallet(`0x${privateKey}`).address.toLowerCase();
@@ -165,19 +166,17 @@ describe('local keyring signing and canonical identity', () => {
       to: null,
       data: '0x60006000f3',
       gas: '0x186a0',
-      maxFeePerGas: '0xba43b7400',
+      maxFeePerGas: '0x2e90edd000',
       maxPriorityFeePerGas: '0x77359400',
     });
     const signed = await encodeMonadSubmission(
       await keyring.signTransaction(from, tx),
       tx
     );
-    expect(signed.transactionHash).toBe(
-      '0x6e9177eeed29c09c972ea4d08696e933ff1243d8e6c8e5bb0d54b9efc1ec0830'
-    );
-    expect(signed.submission).toBe(
-      '0x40f876824eaff870c20180c502830186a0d003cec20880c20980c70a8560006000f3f84606f84380a0225512be684ca6ca442fb8dfddcccff06f76428a3780304dbdf664942e52b1c0a05f9f1f8acc4cc900824c3313d0a44095274cc9bca00662e078db5042400bb051cd07cb8477359400850ba43b7400c0'
-    );
+    expect(from).toBe(walletCreation.sender);
+    expect(signed.transactionHash).toBe(walletCreation.hash);
+    expect(signed.canonicalSerializedTransaction).toBe(walletCreation.canonical);
+    expect(signed.submission).toBe(walletCreation.submission);
   });
   it.each([false, true])(
     'signs with an imported key; creation=%s',
