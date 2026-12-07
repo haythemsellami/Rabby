@@ -20,7 +20,7 @@ const request = {
   value: '0x0',
   nonce: '0x20000000000001',
   gas: '0x5208',
-  maxFeePerGas: '0x100000000000000000000000000000001',
+  maxFeePerGas: '0xffffffffffffffffffffffffffffffff',
   maxPriorityFeePerGas: '0x0',
 };
 

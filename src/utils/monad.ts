@@ -108,7 +108,7 @@ export function normalizeMonadRequest(input: unknown): MonadRequest {
   const chainId =
     typeof tx.chainId === 'number'
       ? tx.chainId
-      : Number(monadQuantity(tx.chainId, 256, 'chainId'));
+      : Number(monadQuantity(tx.chainId, 64, 'chainId'));
   if (!Number.isSafeInteger(chainId) || chainId <= 0)
     throw new Error('Invalid Monad chainId');
   if (typeof tx.from !== 'string' || !isAddress(tx.from, { strict: false }))
@@ -134,8 +134,8 @@ export function normalizeMonadRequest(input: unknown): MonadRequest {
   for (const [name, bits] of [
     ['nonce', 64],
     ['gas', 64],
-    ['maxFeePerGas', 256],
-    ['maxPriorityFeePerGas', 256],
+    ['maxFeePerGas', 128],
+    ['maxPriorityFeePerGas', 128],
   ] as const) {
     if (tx[name] !== undefined)
       result[name] = monadHex(monadQuantity(tx[name], bits, name));

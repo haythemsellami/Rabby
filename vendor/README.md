@@ -1,14 +1,14 @@
 # Monad development SDK
 
-`viem-2.57.18.tgz` is the built Viem fork at
-[`40e3a58c1c8c9c0326558eee8991992173059ea4`](https://github.com/haythemsellami/viem/commit/40e3a58c1c8c9c0326558eee8991992173059ea4),
+`viem-2.57.18-04a83e04a783.tgz` is the built Viem fork at
+[`04a83e04a783932e7aae1bd260d0de7ffa259671`](https://github.com/haythemsellami/viem/commit/04a83e04a783932e7aae1bd260d0de7ffa259671),
 used through the `viem-monad` dependency alias. Existing `viem@2.47.6`
 imports and the published SimpleKeyring dependency remain unchanged.
 
 SHA-256:
 
 ```text
-80e63d42b3a25f8f308820a544dbe14d9335e9f965eea8a55a14131ab1442c8c
+62eca299db65af779640cd2ec1cb2efc3e9d009d613b4a63de805775cfca6d11
 ```
 
 The archive contains the source, CommonJS/ESM builds, declarations, and upstream

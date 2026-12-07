@@ -83,6 +83,25 @@ describe('Monad baseline request', () => {
       prepareMonadFields({ ...request, value: `0x1${'0'.repeat(64)}` })
     ).toThrow('uint256');
   });
+  it('uses the registry CALL keys and accepts the full node fee range', () => {
+    const cap = '0x' + 'f'.repeat(32);
+    const tx = prepareMonadFields({
+      ...request,
+      maxFeePerGas: cap,
+      maxPriorityFeePerGas: cap,
+    });
+    const call = monadEnvelope(tx).features.find(([key]) => key === '0x03');
+    expect(call?.[1]).toEqual([
+      ['0x08', request.to],
+      ['0x09', '0x'],
+      ['0x0a', '0x'],
+    ]);
+    for (const field of ['maxFeePerGas', 'maxPriorityFeePerGas']) {
+      expect(() =>
+        prepareMonadFields({ ...tx, [field]: '0x1' + '0'.repeat(32) })
+      ).toThrow('uint128');
+    }
+  });
   it('rejects invalid fee ordering, destination, data, access-list entries, and missing signing fields', () => {
     for (const override of [
       { maxFeePerGas: '0x1' },
@@ -137,6 +156,26 @@ describe('Monad baseline request', () => {
 });
 
 describe('local keyring signing and canonical identity', () => {
+  it('signs the same devnet transfer accepted by the paired nodes', async () => {
+    const keyring = new PrivateKeyKeyring([privateKey]);
+    const tx = prepareMonadFields({
+      ...request,
+      chainId: 20143,
+      nonce: '0x0',
+      maxFeePerGas: '0xba43b7400',
+      maxPriorityFeePerGas: '0x77359400',
+    });
+    const signed = await encodeMonadSubmission(
+      await keyring.signTransaction(from, tx),
+      tx
+    );
+    expect(signed.transactionHash).toBe(
+      '0xb4c82046ab18cb26facf8a2543d5940dfe74fbfd1177ee56104f6ce63c56e50d'
+    );
+    expect(signed.submission).toBe(
+      '0x40f884824eaff87ec20180c402825208df03ddd608940000000000000000000000000000000000000002c20980c20a80f84606f84301a0ba4f68835b118ae2b800bcd883418c4eb5a987870bffbb3afde07250e0d37298a0225cc7de8b9a6403c97091a483933e09df5ed7a305193b64ec22102eda283659cd07cb8477359400850ba43b7400c0'
+    );
+  });
   it.each([false, true])(
     'signs with an imported key; creation=%s',
     async (creation) => {
