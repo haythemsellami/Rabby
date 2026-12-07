@@ -156,12 +156,15 @@ describe('Monad baseline request', () => {
 });
 
 describe('local keyring signing and canonical identity', () => {
-  it('signs the same devnet transfer accepted by the paired nodes', async () => {
+  it('signs the contract creation verified by the paired devnet', async () => {
     const keyring = new PrivateKeyKeyring([privateKey]);
     const tx = prepareMonadFields({
       ...request,
       chainId: 20143,
       nonce: '0x0',
+      to: null,
+      data: '0x60006000f3',
+      gas: '0x186a0',
       maxFeePerGas: '0xba43b7400',
       maxPriorityFeePerGas: '0x77359400',
     });
@@ -170,10 +173,10 @@ describe('local keyring signing and canonical identity', () => {
       tx
     );
     expect(signed.transactionHash).toBe(
-      '0xb4c82046ab18cb26facf8a2543d5940dfe74fbfd1177ee56104f6ce63c56e50d'
+      '0x6e9177eeed29c09c972ea4d08696e933ff1243d8e6c8e5bb0d54b9efc1ec0830'
     );
     expect(signed.submission).toBe(
-      '0x40f884824eaff87ec20180c402825208df03ddd608940000000000000000000000000000000000000002c20980c20a80f84606f84301a0ba4f68835b118ae2b800bcd883418c4eb5a987870bffbb3afde07250e0d37298a0225cc7de8b9a6403c97091a483933e09df5ed7a305193b64ec22102eda283659cd07cb8477359400850ba43b7400c0'
+      '0x40f876824eaff870c20180c502830186a0d003cec20880c20980c70a8560006000f3f84606f84380a0225512be684ca6ca442fb8dfddcccff06f76428a3780304dbdf664942e52b1c0a05f9f1f8acc4cc900824c3313d0a44095274cc9bca00662e078db5042400bb051cd07cb8477359400850ba43b7400c0'
     );
   });
   it.each([false, true])(
